@@ -4,7 +4,7 @@
 
 - Avatar ASCII original animado debajo de la respuesta: 3 cuadros de boca al hablar, parpadeo en reposo.
 - Cuadros editables en `config/avatar.txt`; `/avatar on|off` y `ASUKA_AVATAR`.
-- Avatar sombreado original (orejitas de gato, lentes, dos colitas) en dos tamaños: 44×22 y 26×12; se elige el más grande que quepa, o se oculta.
+- Avatar sombreado original (orejitas de gato, lentes, dos colitas) de 44×22 en `config/avatar.txt`; siempre visible salvo que lo apagues.
 - README: las pruebas se corren con `.venv/bin/python -m unittest -v`.
 
 ## 0.2

@@ -243,16 +243,24 @@ class AvatarTests(unittest.TestCase):
             self.assertEqual(len(sizes), 1, path)
             self.assertTrue(all(len(r) == len(rows[0]) for rows in frames.values() for r in rows), path)
 
-    def test_picks_biggest_that_fits(self):
+    def test_always_shown_regardless_of_screen(self):
         from rich.console import Console
         from interface.avatar import Avatar
         a = Avatar.from_files()
-        big = Console(width=85, height=60)
-        small = Console(width=42, height=34)
-        tiny = Console(width=42, height=15)
-        self.assertGreaterEqual(a.variant(big).width, 30)
-        self.assertLessEqual(a.variant(small).width, 30)
-        self.assertIsNone(a.variant(tiny))
+        for w, h in [(88, 53), (88, 30), (42, 20), (30, 12)]:
+            self.assertTrue(a.fits(Console(width=w, height=h)))
+
+    def test_small_screen_does_not_crash(self):
+        from io import StringIO
+        from rich.console import Console
+        from core.api_client import StreamEvent
+        from interface.avatar import Avatar
+        from interface.stream_view import StreamView
+        con = Console(file=StringIO(), width=40, height=18, force_terminal=True)
+        with StreamView(con, Avatar.from_files()) as view:
+            view.on_text("linea\n\n" * 30)
+            view.on_done(StreamEvent("done", stop_reason="end"))
+        self.assertIn("▀▄▄▀", con.file.getvalue())
 
     def test_talks_while_text_arrives_then_rests(self):
         from interface.avatar import Avatar

@@ -53,7 +53,7 @@ No publiques `.env`, no pegues claves en issues y no compartas capturas que las 
 
 ## Avatar animado
 
-Debajo de cada respuesta aparece un avatar ASCII. Mientras llega el texto alterna 3 cuadros de boca (parece que habla) y en reposo parpadea. Hay dos tamaños: `config/avatar_large.txt` (44×22) y `config/avatar.txt` (26×12), sombreados con `░▒▓█`. En cada momento se usa el más grande que quepa sin ocupar más del 45% del alto de la pantalla; si ninguno cabe (por ejemplo con el teclado abierto en una pantalla chica) se oculta solo. Cada cuadro empieza con `=== nombre` (`idle`, `blink`, `talk_1`, `talk_2`, `talk_3`) y puedes editarlos sin tocar código. Se desactiva con `ASUKA_AVATAR=off` o `/avatar off`.
+Debajo de cada respuesta aparece un avatar ASCII. Mientras llega el texto alterna 3 cuadros de boca (parece que habla) y en reposo parpadea. El arte está en `config/avatar.txt` (44×22, sombreado con `░▒▓█`). Siempre se muestra del mismo tamaño, también con el teclado abierto; solo se oculta si lo apagas. Cada cuadro empieza con `=== nombre` (`idle`, `blink`, `talk_1`, `talk_2`, `talk_3`) y puedes editarlos sin tocar código. Se desactiva con `ASUKA_AVATAR=off` o `/avatar off`.
 
 ## Escribir y pegar
 

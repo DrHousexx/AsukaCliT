@@ -1,8 +1,7 @@
 """Avatar ASCII animado que se muestra debajo de la respuesta.
 
-Los cuadros se leen de config/avatar_large.txt (si existe) y de
-config/avatar.txt. En cada dibujo se usa la versión más grande que quepa en
-la pantalla; si ninguna cabe, el avatar se oculta.
+Los cuadros se leen de config/avatar.txt. Se muestra siempre, del mismo
+tamaño; solo se apaga con /avatar off o ASUKA_AVATAR=off.
 
 Mientras llega texto se alternan los cuadros talk_*; en reposo usa idle y
 parpadea de vez en cuando.
@@ -14,14 +13,12 @@ from rich.align import Align
 from rich.text import Text
 
 ROOT = Path(__file__).resolve().parent.parent
-AVATAR_FILES = [ROOT / "config" / "avatar_large.txt", ROOT / "config" / "avatar.txt"]
+AVATAR_FILES = [ROOT / "config" / "avatar.txt"]
 
 TALK_FPS = 6           # cambios de boca por segundo
 TALK_PAUSE = 0.35      # segundos sin texto nuevo para cerrar la boca
 BLINK_EVERY = 3.5      # segundos entre parpadeos
 BLINK_LENGTH = 0.15    # duración del parpadeo
-MIN_TEXT_LINES = 10    # líneas que siempre se reservan para la respuesta
-MAX_SCREEN_SHARE = 0.45  # el avatar ocupa como máximo este % del alto
 
 
 def load_frames(path):
@@ -57,13 +54,6 @@ class Variant:
         self.height = len(frames["idle"])
         self.width = len(frames["idle"][0])
 
-    def fits(self, console):
-        return (
-            console.width >= self.width + 2
-            and console.height >= self.height + MIN_TEXT_LINES
-            and self.height <= console.height * MAX_SCREEN_SHARE
-        )
-
 
 class Avatar:
     def __init__(self, variants, style="bold bright_red"):
@@ -82,13 +72,11 @@ class Avatar:
     # --------------------------------------------------------------- tamaño
 
     def variant(self, console):
-        for v in self.variants:
-            if v.fits(console):
-                return v
-        return None
+        return self.variants[0]
 
     def fits(self, console):
-        return self.variant(console) is not None
+        """El avatar nunca se oculta por el tamaño de la pantalla."""
+        return True
 
     def height(self, console):
         v = self.variant(console)
@@ -109,7 +97,7 @@ class Avatar:
         return variant.frames["idle"]
 
     def _text(self, rows):
-        return Align.center(Text("\n".join(rows), style=self.style, no_wrap=True))
+        return Align.center(Text("\n".join(rows), style=self.style, no_wrap=True, overflow="crop"))
 
     def render(self, console):
         v = self.variant(console)
