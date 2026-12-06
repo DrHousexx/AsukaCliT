@@ -2,9 +2,11 @@ from rich.console import Console
 from rich.markup import escape
 
 from interface.ascii_art import get_banner
+from interface.avatar import Avatar
 from interface.stream_view import StreamView
 
 console = Console()
+avatar = None  # se activa con setup_avatar()
 
 
 def initialize():
@@ -19,8 +21,22 @@ def print_status(provider, model):
     )
 
 
+def setup_avatar(enabled):
+    """Carga los cuadros de config/avatar*.txt. Devuelve un mensaje de error o None."""
+    global avatar
+    if not enabled:
+        avatar = None
+        return None
+    try:
+        avatar = Avatar.from_files()
+    except (OSError, ValueError) as exc:
+        avatar = None
+        return f"No se pudo cargar el avatar: {exc}"
+    return None
+
+
 def stream_view():
-    return StreamView(console)
+    return StreamView(console, avatar)
 
 
 def print_error(message):

@@ -19,6 +19,7 @@ def load_settings():
         "openai_model": os.getenv("OPENAI_MODEL", "").strip(),
         "anthropic_key": os.getenv("ANTHROPIC_API_KEY", "").strip(),
         "anthropic_model": os.getenv("ANTHROPIC_MODEL", "").strip(),
+        "avatar": os.getenv("ASUKA_AVATAR", "on").strip().lower() not in ("off", "0", "no", "false"),
         "user_name": os.getenv("ASUKA_USER_NAME", "").strip() or "Housexx",
         "context_messages": _number("ASUKA_CONTEXT_MESSAGES", 10, 0),
         "max_tokens": _number("ASUKA_MAX_TOKENS", 2048, 64),

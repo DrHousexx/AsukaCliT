@@ -1,4 +1,4 @@
-# ASUKA CLI 0.2
+# ASUKA CLI 0.3
 
 Asistente personal de IA para Termux/Android, escrito en Python. Incluye interfaz terminal con Rich, respuestas en streaming con OpenAI y Anthropic, historial local SQLite y personalidad configurable.
 
@@ -46,9 +46,14 @@ No publiques `.env`, no pegues claves en issues y no compartas capturas que las 
 - `/provider openai`: cambiar a OpenAI.
 - `/provider anthropic`: cambiar a Anthropic.
 - `/model`: modelo actual.
+- `/avatar on` / `/avatar off`: mostrar u ocultar el avatar animado.
 - `/history [n]`: ver los últimos n mensajes (20 por defecto).
 - `/clear`: borrar historial local (solicita confirmación).
 - `/exit`: salir.
+
+## Avatar animado
+
+Debajo de cada respuesta aparece un avatar ASCII. Mientras llega el texto alterna 3 cuadros de boca (parece que habla) y en reposo parpadea. Hay dos tamaños: `config/avatar_large.txt` (44×22) y `config/avatar.txt` (26×12), sombreados con `░▒▓█`. En cada momento se usa el más grande que quepa sin ocupar más del 45% del alto de la pantalla; si ninguno cabe (por ejemplo con el teclado abierto en una pantalla chica) se oculta solo. Cada cuadro empieza con `=== nombre` (`idle`, `blink`, `talk_1`, `talk_2`, `talk_3`) y puedes editarlos sin tocar código. Se desactiva con `ASUKA_AVATAR=off` o `/avatar off`.
 
 ## Escribir y pegar
 
@@ -68,11 +73,11 @@ No publiques `.env`, no pegues claves en issues y no compartas capturas que las 
 ## Desarrollo
 
 ```bash
-python -m unittest -v          # pruebas sin red (simulan ambas APIs)
+.venv/bin/python -m unittest -v   # pruebas sin red (simulan ambas APIs)
 python -m py_compile main.py core/*.py interface/*.py
 ```
 
-La interfaz recibe eventos (`core.api_client.StreamEvent`) y los dibuja en `interface/stream_view.py`. Ese es el punto donde se conectará el avatar animado.
+La interfaz recibe eventos (`core.api_client.StreamEvent`) y los dibuja en `interface/stream_view.py`. Ahí se dibuja también el avatar (`interface/avatar.py`).
 
 ## Seguridad
 

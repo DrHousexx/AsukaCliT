@@ -233,5 +233,51 @@ class UiTests(unittest.TestCase):
         self.assertIn("[/x]", out)
 
 
+class AvatarTests(unittest.TestCase):
+    def test_frames_load_and_same_size(self):
+        from interface.avatar import AVATAR_FILES, load_frames
+        for path in AVATAR_FILES:
+            frames = load_frames(path)
+            self.assertTrue({"idle", "blink", "talk_1", "talk_2", "talk_3"} <= set(frames), path)
+            sizes = {(len(rows), len(rows[0])) for rows in frames.values()}
+            self.assertEqual(len(sizes), 1, path)
+            self.assertTrue(all(len(r) == len(rows[0]) for rows in frames.values() for r in rows), path)
+
+    def test_picks_biggest_that_fits(self):
+        from rich.console import Console
+        from interface.avatar import Avatar
+        a = Avatar.from_files()
+        big = Console(width=85, height=60)
+        small = Console(width=42, height=34)
+        tiny = Console(width=42, height=15)
+        self.assertGreaterEqual(a.variant(big).width, 30)
+        self.assertLessEqual(a.variant(small).width, 30)
+        self.assertIsNone(a.variant(tiny))
+
+    def test_talks_while_text_arrives_then_rests(self):
+        from interface.avatar import Avatar
+        a = Avatar.from_files()
+        for v in a.variants:
+            a.last_text = 100.0
+            talking = [a.current(v, 100.0 + i / 6) for i in range(2)]
+            self.assertTrue(all(f != v.frames["idle"] for f in talking))
+            self.assertEqual(a.current(v, 101.0), v.frames["idle"])
+
+    def test_stream_view_with_avatar_renders(self):
+        from io import StringIO
+        from rich.console import Console
+        from core.api_client import StreamEvent
+        from interface.avatar import Avatar
+        from interface.stream_view import StreamView
+        con = Console(file=StringIO(), width=85, height=60, force_terminal=True)
+        with StreamView(con, Avatar.from_files()) as view:
+            view.on_text("Hola **baka**")
+            view.on_done(StreamEvent("done", stop_reason="end", input_tokens=5, output_tokens=2))
+        out = con.file.getvalue()
+        self.assertIn("baka", out)
+        self.assertIn("▀▄▄▀", out)
+        self.assertIn("tokens", out)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,7 +16,7 @@ def get_banner():
     return Panel(
         art,
         title="[bold bright_red]ASUKA CLI[/bold bright_red]",
-        subtitle="[dim]Personal AI Environment v0.2[/dim]",
+        subtitle="[dim]Personal AI Environment v0.3[/dim]",
         border_style="red",
         padding=(1, 3),
     )

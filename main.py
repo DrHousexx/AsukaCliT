@@ -20,6 +20,7 @@ HELP = """
 [bold red]/provider openai[/bold red]      Cambiar a OpenAI
 [bold red]/provider anthropic[/bold red]   Cambiar a Anthropic
 [bold red]/model[/bold red]                Mostrar modelo actual
+[bold red]/avatar on|off[/bold red]        Mostrar u ocultar el avatar
 [bold red]/history \\[n][/bold red]          Mostrar los últimos n mensajes (20 por defecto)
 [bold red]/clear[/bold red]                Borrar historial (pide confirmación)
 [bold red]/exit[/bold red]                 Salir
@@ -49,6 +50,15 @@ def handle_command(user_input, assistant, reader):
                 terminal.print_status(assistant.get_provider(), assistant.get_model())
             except ValueError as exc:
                 terminal.print_error(exc)
+    elif command == "/avatar":
+        if arg not in ("on", "off"):
+            terminal.print_info(f"Avatar: {'on' if terminal.avatar else 'off'}. Usa /avatar on u /avatar off.")
+        else:
+            error = terminal.setup_avatar(arg == "on")
+            if error:
+                terminal.print_error(error)
+            else:
+                terminal.print_info(f"Avatar {arg}.")
     elif command == "/model":
         terminal.print_info(f"Modelo: {assistant.get_model()}")
     elif command == "/history":
@@ -83,6 +93,9 @@ def main():
         console.print("[dim]Revisa .env y config/personality.md.[/dim]")
         return
 
+    error = terminal.setup_avatar(settings["avatar"])
+    if error:
+        terminal.print_error(error)
     reader = InputReader(settings["user_name"])
     terminal.print_status(assistant.get_provider(), assistant.get_model())
     console.print("[dim]Escribe /help para ver los comandos.[/dim]\n")
